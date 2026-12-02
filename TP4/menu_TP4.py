@@ -1,17 +1,16 @@
 from funciones_TP4 import (
     CANTIDAD_NOTAS,
-    pedir_entero_en_rango,
-    pedir_legajo,
+    solo_numeros,
+    validacion_legajo,
     pedir_orden,
     cargar_desde_csv,
     cargar_manual,
-    normalizar_estudiantes,
-    calcular_promedios,
+    normalizar_estudiante,
+    promedios_notas,
     ordenar_por_promedio,
-    mostrar_menores_a_cuatro,
+    filtrar,
     contar_notas,
     buscar_estudiante,
-    hay_datos,
     promedios_calculados,
     mostrar_encabezado,
     mostrar_estudiante,
@@ -22,15 +21,31 @@ from funciones_TP4 import (
 )
 
 
+def pedir_entero_en_rango(mensaje: str, minimo: int, maximo: int) -> int:
+    """Pide un número entero que esté dentro del rango indicado.
+    
+    args:
+        mensaje (str): mensaje a mostrar al usuario.
+        minimo (int): valor mínimo permitido.
+        maximo (int): valor máximo permitido.
+    """
+    dato = input(mensaje).strip()
+    valido = solo_numeros(dato)
+
+    while valido == False or int(dato) < minimo or int(dato) > maximo:
+        print(f"ERROR: ingresá un número entero entre {minimo} y {maximo}.")
+        dato = input(mensaje).strip()
+        valido = solo_numeros(dato)
+
+    return int(dato)
+
+
 def opcion_cargar_csv(estudiantes: list) -> None:
     """
-    Ítem 1: pide por consola el nombre del archivo CSV y carga los datos.
-
-    Args:
-        estudiantes (list): lista de diccionarios que se va a completar.
-
-    Returns:
-        None.
+    Carga los datos desde un archivo CSV.
+    
+    args:
+        estudiantes (list): lista de estudiantes a cargar.
     """
     print("\n--- CARGA DESDE CSV ---")
     ruta = input("Nombre del archivo CSV (ej: estudiantes.csv): ").strip()
@@ -39,13 +54,10 @@ def opcion_cargar_csv(estudiantes: list) -> None:
 
 def opcion_cargar_manual(estudiantes: list) -> None:
     """
-    Ítem 2: carga manual de estudiantes con validación de cada dato.
-
-    Args:
-        estudiantes (list): lista de diccionarios a la que se agregan los nuevos.
-
-    Returns:
-        None.
+    Carga los datos manualmente.
+    
+    args:
+        estudiantes (list): lista de estudiantes a cargar.
     """
     print("\n--- CARGA MANUAL ---")
     cargar_manual(estudiantes)
@@ -53,27 +65,22 @@ def opcion_cargar_manual(estudiantes: list) -> None:
 
 def opcion_normalizar(estudiantes: list) -> None:
     """
-    Ítem 3: normaliza y convierte a mayúsculas los datos str (paradigma funcional).
-
-    Args:
-        estudiantes (list): lista de diccionarios de estudiantes.
-
-    Returns:
-        None.
+    Normaliza los datos de texto a mayúsculas.
+    
+    args:
+        estudiantes (list): lista de estudiantes a normalizar.
     """
-    normalizar_estudiantes(estudiantes)
+    
+    estudiantes[:] = normalizar_estudiante(estudiantes)
     print(f"\nDatos de texto normalizados a mayúsculas en {len(estudiantes)} estudiantes.")
 
 
 def opcion_mostrar_datos(estudiantes: list) -> None:
     """
-    Ítem 4: muestra la lista completa de estudiantes con su encabezado.
+    Muestra todos los datos de los estudiantes.
 
     Args:
-        estudiantes (list): lista de diccionarios de estudiantes.
-
-    Returns:
-        None.
+        estudiantes (list): lista de estudiantes a mostrar.
     """
     print("\n--- LISTA DE ESTUDIANTES ---")
     mostrar_estudiantes(estudiantes)
@@ -81,27 +88,21 @@ def opcion_mostrar_datos(estudiantes: list) -> None:
 
 def opcion_calcular_promedios(estudiantes: list) -> None:
     """
-    Ítem 5: calcula y guarda el promedio de cada estudiante (lambda + map).
+    Calcula los promedios de las notas de los estudiantes.
 
     Args:
-        estudiantes (list): lista de diccionarios de estudiantes.
-
-    Returns:
-        None.
+        estudiantes (list): lista de estudiantes a procesar.
     """
-    calcular_promedios(estudiantes)
-    print(f"\nPromedios calculados y guardados para {len(estudiantes)} estudiantes.")
+    estudiantes[:] = promedios_notas(estudiantes)
+    print(f"\nPromedios calculados para {len(estudiantes)} estudiantes.")
 
 
 def opcion_ordenar_por_promedio(estudiantes: list) -> None:
     """
-    Ítem 6: pide el orden (ASC o DESC), ordena por promedio y muestra el resultado.
+    ordena los estudiantes por promedio y los muestra.
 
-    Args:
-        estudiantes (list): lista de diccionarios (se ordena en el lugar).
-
-    Returns:
-        None.
+    args:
+        estudiantes (list): lista de estudiantes a ordenar.
     """
     print("\n--- ORDENAR POR PROMEDIO ---")
     orden = pedir_orden()
@@ -112,27 +113,21 @@ def opcion_ordenar_por_promedio(estudiantes: list) -> None:
 
 def opcion_filtrar_menores_a_cuatro(estudiantes: list) -> None:
     """
-    Ítem 7: filtra y muestra los estudiantes con promedio menor a 4 (filter).
+    Muestra los estudiantes con promedio menor a 4.
 
-    Args:
-        estudiantes (list): lista de diccionarios de estudiantes.
-
-    Returns:
-        None.
+    args:
+        estudiantes (list): lista de estudiantes a filtrar.
     """
     print("\n--- ESTUDIANTES CON PROMEDIO MENOR A 4 ---")
-    mostrar_menores_a_cuatro(estudiantes)
+    filtrar(estudiantes)
 
 
 def opcion_materia_mayor_promedio(estudiantes: list) -> None:
     """
-    Ítem 8: muestra la/s materia/s con mayor promedio general.
+    Muestra la/s materia/s con mayor promedio general.
 
-    Args:
-        estudiantes (list): lista de diccionarios de estudiantes.
-
-    Returns:
-        None.
+    args:
+        estudiantes (list): lista de estudiantes a procesar.    
     """
     print()
     mostrar_materias_mayor_promedio(estudiantes)
@@ -140,18 +135,21 @@ def opcion_materia_mayor_promedio(estudiantes: list) -> None:
 
 def opcion_buscar_por_legajo(estudiantes: list) -> None:
     """
-    Ítem 9: busca un estudiante por legajo y muestra todos sus datos
-    (incluido el promedio calculado en el ítem 5).
+    Busca un estudiante por legajo y lo muestra si se encuentra.
 
-    Args:
-        estudiantes (list): lista de diccionarios de estudiantes.
-
-    Returns:
-        None.
+    args:
+        estudiantes (list): lista de estudiantes a buscar.
     """
     print("\n--- BUSCAR POR LEGAJO ---")
-    legajo = pedir_legajo("Legajo a buscar: ")
+    dato = input("Legajo (5 cifras): ").strip()
+
+    while validacion_legajo(dato) == False:
+        print("ERROR: legajo inválido")
+        dato = input("Legajo a buscar (5 cifras): ").strip()
+
+    legajo = int(dato)
     posicion = buscar_estudiante(estudiantes, legajo)
+
     if posicion == -1:
         print(f"No se encontró ningún estudiante con el legajo {legajo}.")
     else:
@@ -162,33 +160,32 @@ def opcion_buscar_por_legajo(estudiantes: list) -> None:
 
 def opcion_contar_notas(estudiantes: list) -> None:
     """
-    Ítem 10: pide una materia y muestra cuántas veces se repite cada nota (1 a 10).
+    cuenta cuántas veces se repite cada nota en una materia y lo muestra.
 
-    Args:
-        estudiantes (list): lista de diccionarios de estudiantes.
-
-    Returns:
-        None.
+    args:
+        estudiantes (list): lista de estudiantes a procesar.    
     """
     print("\n--- REPETICIÓN DE NOTAS POR MATERIA ---")
-    numero = pedir_entero_en_rango(f"Materia (1 a {CANTIDAD_NOTAS}): ", 1, CANTIDAD_NOTAS)
-    indice = numero - 1                      # MAT_1 -> índice 0
+    numero = pedir_entero_en_rango(
+        f"Materia (1 a {CANTIDAD_NOTAS}): ",
+        1,
+        CANTIDAD_NOTAS,
+    )
+    indice = numero - 1
     conteo = contar_notas(estudiantes, indice)
     mostrar_conteo_notas(conteo, indice)
 
 
 def opcion_guardar_json(estudiantes: list) -> None:
     """
-    Ítem 11: pide el nombre del archivo y guarda la lista completa en formato JSON.
+    guarda los datos de los estudiantes en un archivo JSON.
 
-    Args:
-        estudiantes (list): lista de diccionarios de estudiantes.
-
-    Returns:
-        None.
+    args:
+        estudiantes (list): lista de estudiantes a guardar.
     """
     print("\n--- GUARDAR EN JSON ---")
     ruta = input("Nombre del archivo JSON (ej: estudiantes.json): ").strip()
+
     if guardar_json(estudiantes, ruta):
         print(f"Se guardaron {len(estudiantes)} estudiantes en '{ruta}'.")
     else:
@@ -196,30 +193,10 @@ def opcion_guardar_json(estudiantes: list) -> None:
 
 
 def menu() -> None:
-    """
-    Ejecuta el menú principal del programa.
-
-    El menú está anidado dentro de un while que se repite hasta que el usuario
-    elige la opción 12. En cada vuelta se muestra el menú, se pide la opción
-    (validada entre 1 y 12) y un match llama a la función del ítem elegido.
-
-    Control de acceso (Nota 1):
-        - datos_cargados: bandera que indica si ya hay estudiantes en la lista.
-          Se actualiza con hay_datos() después de cargar (opciones 1 y 2), así
-          que si una carga falla la bandera sigue en False.
-        - Opciones 3 a 11: requieren datos cargados.
-        - Opciones 6 y 9: además requieren promedios calculados (opción 5).
-        - La opción 7 (filter) controla los promedios dentro de su propia función.
-
-    Returns:
-        None.
-    """
-    estudiantes = []        
-    datos_cargados = False
+    estudiantes = []
 
     while True:
-        print(" ")
-        print("\t MENÚ DE DATOS DE ESTUDIANTES")
+        print("\n\tMENÚ DE DATOS DE ESTUDIANTES")
         print(" 1. Cargar los datos desde un archivo CSV")
         print(" 2. Cargar los datos manualmente")
         print(" 3. Normalizar los datos de texto a mayúsculas")
@@ -231,23 +208,22 @@ def menu() -> None:
         print(" 9. Buscar un estudiante por legajo")
         print("10. Contar cuántas veces se repite cada nota en una materia")
         print("11. Guardar los datos en un archivo JSON")
-        print("12. Salir del programa")
-        print(" ")
+        print("12. Salir del programa\n")
 
         opcion = pedir_entero_en_rango("Elegí una opción: ", 1, 12)
 
-        if opcion in (3, 4, 5, 6, 7, 8, 9, 10, 11) and not datos_cargados:
+        if opcion in (3, 4, 5, 6, 7, 8, 9, 10, 11) and len(estudiantes) == 0:
             print("\nERROR: primero tenés que cargar los datos (opción 1 o 2).")
-        elif opcion in (6, 9) and not promedios_calculados(estudiantes):
+
+        elif opcion in (6, 7, 9) and not promedios_calculados(estudiantes):
             print("\nERROR: primero tenés que calcular los promedios (opción 5).")
+
         else:
             match opcion:
                 case 1:
                     opcion_cargar_csv(estudiantes)
-                    datos_cargados = hay_datos(estudiantes)
                 case 2:
                     opcion_cargar_manual(estudiantes)
-                    datos_cargados = hay_datos(estudiantes)
                 case 3:
                     opcion_normalizar(estudiantes)
                 case 4:

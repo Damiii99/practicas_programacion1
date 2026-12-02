@@ -3,222 +3,193 @@ import json
 # CONSTANTES
 
 MAX_ESTUDIANTES = 1000
-CANTIDAD_NOTAS = 5
-NOTA_MIN = 1
-NOTA_MAX = 10
-LEGAJO_CIFRAS = 5
-LEGAJO_MIN = 10000          
-GENEROS_VALIDOS = ("F", "M", "X")   
-LETRAS_VALIDAS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÁÉÍÓÚÜÑáéíóúüñ"
-LIMITE_PROMEDIO_BAJO = 4
+CANTIDAD_NOTAS = 5      
 
 CAMPOS_CSV = 3 + CANTIDAD_NOTAS + 1
 
 #VALIDACIONES
 
-def solo_digitos(dato: str) -> bool:
+def solo_numeros(dato: str) -> bool:
     """
-    Verifica que un texto no esté vacío y contenga únicamente dígitos (0-9).
-
-    Se programa a mano (carácter por carácter) en lugar de usar isdigit()
-    para practicar el recorrido de cadenas.
+    Verifica si corresponde únicamente a dígitos (0-9).
 
     Args:
         dato (str): texto a evaluar.
-
-    Returns:
-        bool: True si el texto tiene al menos un carácter y todos son dígitos;
-              False si está vacío o contiene cualquier otro carácter
-              (letras, espacios, signos, punto decimal, signo menos).
     """
+    validacion = False
+
     if dato == "":
-        return False
-    for c in dato:
-        if not "0" <= c <= "9":
-            return False
-    return True
+        validacion = False
+    
+    for caracter in dato:
+        if ord(caracter) >= 48 and ord(caracter) <= 57: 
+            validacion = True
+        else:
+            validacion = False
+            break
 
-
-def validacion_entero_en_rango(dato: str, minimo: int, maximo: int) -> bool:
+    return validacion
+    
+def validacion_letra(caracter: str) -> bool:
     """
-    Verifica que un texto represente un entero dentro de un rango (inclusive).
-
-    Es la validación base: la reutilizan la validación de notas y la del menú.
+    Verifica que un carácter sea una letra (A-Z o a-z).
 
     Args:
-        dato (str): texto a evaluar.
-        minimo (int): menor valor permitido (inclusive).
-        maximo (int): mayor valor permitido (inclusive).
-
-    Returns:
-        bool: True si el texto es un entero y minimo <= entero <= maximo.
+        caracter (str): carácter a evaluar.
     """
-    if not solo_digitos(dato):
-        return False
-    return minimo <= int(dato) <= maximo
+    retorno = False
+      
+    codigo = ord(caracter)
+    if codigo >= 65 and codigo <= 90:  
+        retorno = True
+    elif codigo >= 97 and codigo <= 122:
+        retorno = True
+    
+    return retorno
 
 
-def validacion_legajo(dato: str) -> bool:
+def validacion_legajo(legajo: str) -> bool:
     """
     Verifica que el legajo sea un entero de exactamente 5 cifras.
 
-    Se controla el LARGO DEL TEXTO (no solo el valor) para rechazar casos
-    como "01234", que como número valdría 1234 pero tiene ceros a la izquierda.
+    Args:
+        legajo (str): legajo ingresado como texto.
+    """
+    retorno = False
+    if solo_numeros(legajo):
+        if len(legajo) == 5 and int(legajo) >= 10000:
+            retorno = True
+    return retorno
+
+
+def legajo_repetido(estudiantes: list, legajo: int) -> bool:
+    """
+    Evita legajos duplicadosS
+    Args:
+        estudiantes (list): lista de diccionarios de estudiantes cargados.
+        legajo(int): el legajo si ya esta cargado o no
+    """
+    for estudiante in estudiantes:
+        if estudiante["legajo"] == legajo:
+            return True
+    return False
+
+
+def validacion_nombre(nombre: str) -> bool:
+    """
+    Verifica que el nombre contenga solo letras y espacios simples
 
     Args:
-        dato (str): legajo ingresado como texto.
-
-    Returns:
-        bool: True si son 5 dígitos y el valor es >= 10000.
-    """
-    if not solo_digitos(dato):
-        return False
-    return len(dato) == LEGAJO_CIFRAS and int(dato) >= LEGAJO_MIN
-
-
-def validacion_nombre(texto: str) -> bool:
-    """
-    Verifica que el nombre contenga solo letras (con tildes y ñ) y espacios,
-    y que tenga al menos una letra.
-
-    Args:
-        texto (str): nombre y apellido ingresado.
-
-    Returns:
-        bool: True si todos los caracteres son letras válidas o espacios y
-              hay al menos una letra; False en caso contrario.
+        nombre (str): nombre y apellido ingresado.
     """
     hay_letra = False
-    for caracter in texto:
-        if caracter in LETRAS_VALIDAS:
+
+    for caracter in nombre:
+        if validacion_letra(caracter) == True:
             hay_letra = True
         elif caracter != " ":
-            return False
+            hay_letra = False
+            break
+
     return hay_letra
 
 
-def validacion_genero(dato: str) -> bool:
+def validacion_genero(genero: str) -> bool:
     """
     Verifica que el género sea uno de los permitidos: 'F', 'M' o 'X'.
 
-    Distingue mayúsculas de minúsculas: la conversión a mayúscula se hace
-    antes de llamar a esta función (ver pedir_genero).
-
     Args:
-        dato (str): género ingresado.
-
-    Returns:
-        bool: True si el dato está en GENEROS_VALIDOS.
+        genero (str): género ingresado.
     """
-    return dato in GENEROS_VALIDOS
 
+    if len(genero) == 1:
+        letra = genero.upper()
+        if letra == "F" or letra == "M" or letra == "X":    
+            return True 
 
-def validacion_nota(dato: str) -> bool:
+    return False
+
+def validacion_nota(nota: str) -> bool:
     """
     Verifica que una nota sea un entero entre NOTA_MIN (1) y NOTA_MAX (10).
 
     Args:
-        dato (str): nota ingresada como texto.
-
-    Returns:
-        bool: True si es un entero entre 1 y 10 inclusive.
+        nota (str): nota ingresada como texto.
     """
-    return validacion_entero_en_rango(dato, NOTA_MIN, NOTA_MAX)
 
+    retorno = False
+    if solo_numeros(nota):
+        if int(nota) >= 1 and int(nota) <= 10:
+            retorno = True
+    return retorno
 
-def validacion_orden(dato: str) -> bool:
+def validacion_orden(orden: str) -> bool:
     """
     Verifica que el criterio de ordenamiento sea 'ASC' o 'DESC'.
 
     Args:
-        dato (str): orden ingresado (ya en mayúsculas).
-
-    Returns:
-        bool: True si es exactamente 'ASC' o 'DESC'.
+        orden (str): orden ingresado (ya en mayúsculas).
     """
-    return dato == "ASC" or dato == "DESC"
+    retorno = False
+    if orden == "ASC" or orden == "DESC":
+        retorno = True
+    return retorno
 
 
 # PEDIDO DE DATOS
 
-def pedir_entero_en_rango(mensaje: str, minimo: int, maximo: int) -> int:
-    """
-    Pide un entero por consola y repite hasta que esté en el rango indicado.
-
-    Args:
-        mensaje (str): texto que se muestra al pedir el dato.
-        minimo (int): menor valor aceptado (inclusive).
-        maximo (int): mayor valor aceptado (inclusive).
-
-    Returns:
-        int: el número ingresado, ya convertido y validado.
-    """
-    dato = input(mensaje).strip()
-    while not validacion_entero_en_rango(dato, minimo, maximo):
-        print(f"ERROR: ingresá un número entero entre {minimo} y {maximo}.")
-        dato = input(mensaje).strip()
-    return int(dato)
-
-def pedir_legajo(mensaje: str = "Legajo (5 cifras): ") -> int:
+def pedir_legajo(estudiantes: list) -> int:
     """
     Pide un legajo de 5 cifras y repite hasta que sea válido.
 
     Args:
         mensaje (str, opcional): texto a mostrar. Por defecto "Legajo (5 cifras): ".
             Se puede cambiar para reutilizar la función (ej: en la búsqueda).
-
-    Returns:
-        int: el legajo validado, convertido a entero.
     """
-    dato = input(mensaje).strip()
-    while not validacion_legajo(dato):
-        print("ERROR: el legajo debe ser un número entero de 5 cifras (10000 a 99999).")
-        dato = input(mensaje).strip()
-    return int(dato)
+    validacion = False
+    legajo = 0
 
-def pedir_legajo_nuevo(estudiantes: list) -> int:
-    """
-    Pide un legajo válido que además no exista ya en la lista.
+    while validacion == False:
+        dato = input("Legajo (5 cifras): ").strip()
+        validacion = validacion_legajo(dato)
 
-    Evita legajos duplicados
+        if validacion == True:
+            legajo = int(dato)
 
-    Args:
-        estudiantes (list): lista de diccionarios de estudiantes cargados.
-
-    Returns:
-        int: un legajo válido y no repetido.
-    """
-    legajo = pedir_legajo()
-    while buscar_estudiante(estudiantes, legajo) != -1:
-        print("ERROR: ya existe un estudiante con ese legajo.")
-        legajo = pedir_legajo()
+            if legajo_repetido(estudiantes, legajo) == True:
+                validacion = False
+                print("ERROR: legajo repetido")
+        else:
+            print("ERROR: legajo inválido") 
+            
     return legajo
 
 def pedir_nombre() -> str:
     """
     Pide nombre y apellido (solo letras y espacios) y repite hasta que sea válido.
-
-    Returns:
-        str: el nombre validado, con formato Título (ej: "ana perez" -> "Ana Perez").
     """
-    dato = input("Nombre y apellido: ").strip()
-    while not validacion_nombre(dato):
-        print("ERROR: solo se permiten letras y espacios.")
-        dato = input("Nombre y apellido: ").strip()
-    return dato.title()
+    validacion = False
+    nombre = ""
+    while validacion == False:
+        nombre = input("Nombre y apellido: ").strip()
+        validacion = validacion_nombre(nombre)
+        if validacion == False:
+            print("ERROR: dato invalido")
+        
+    return nombre
 
 def pedir_genero() -> str:
     """
     Pide el género (F, M o X). Acepta minúsculas y las pasa a mayúscula.
-
-    Returns:
-        str: 'F', 'M' o 'X'.
     """
-    dato = input("Género (F / M / X): ").strip().upper()
-    while not validacion_genero(dato):
-        print("ERROR: ingresá F, M o X.")
-        dato = input("Género (F / M / X): ").strip().upper()
-    return dato
+    validacion = False
+    genero = ""
+    while validacion == False:
+        genero = input("Género (F / M / X): ").strip().upper()
+        validacion = validacion_genero(genero)
+        if validacion == False:
+            print("ERROR: dato invalido")
+    return genero
 
 def pedir_nota(numero_materia: int) -> int:
     """
@@ -226,23 +197,21 @@ def pedir_nota(numero_materia: int) -> int:
 
     Args:
         numero_materia (int): número de materia (1 a 5), solo para el mensaje.
-
-    Returns:
-        int: la nota validada.
     """
-    mensaje = f"  Nota de MAT_{numero_materia} ({NOTA_MIN}-{NOTA_MAX}): "
-    dato = input(mensaje).strip()
-    while not validacion_nota(dato):
-        print(f"  ERROR: la nota debe ser un entero entre {NOTA_MIN} y {NOTA_MAX}.")
-        dato = input(mensaje).strip()
-    return int(dato)
+    validacion = False
+    nota = 0
+    while validacion == False:
+        nota = input(f"Nota de MAT_{numero_materia} (1-10): ").strip()
+        validacion = validacion_nota(nota)
+        if validacion == False:
+            print("ERROR: dato invalido")
+    
+    return int(nota)
 
 def pedir_notas() -> list:
     """
-    Pide las CANTIDAD_NOTAS (5) notas, una por una.
-
-    Returns:
-        list: lista de 5 enteros, cada uno entre 1 y 10.
+    Pide las cantida de notas (5) una por una
+    
     """
     print("Notas:")
     notas = []
@@ -253,153 +222,127 @@ def pedir_notas() -> list:
 def pedir_orden() -> str:
     """
     Pide el criterio de ordenamiento: 'ASC' (ascendente) o 'DESC' (descendente).
-
-    Returns:
-        str: 'ASC' o 'DESC' (acepta minúsculas y las convierte).
     """
     dato = input("Orden (ASC / DESC): ").strip().upper()
-    while not validacion_orden(dato):
+    
+    while validacion_orden(dato) == False:
         print("ERROR: ingresá ASC o DESC.")
         dato = input("Orden (ASC / DESC): ").strip().upper()
+    
     return dato
+
+
 
 def crear_estudiante(legajo: int, nombre: str, genero: str, notas: list) -> dict:
     """
     Arma el diccionario de un estudiante.
 
     Args:
-        legajo (int): legajo de 5 cifras (ya validado).
-        nombre (str): nombre y apellido (ya validado).
-        genero (str): 'F', 'M' o 'X' (ya validado).
-        notas (list): lista de 5 enteros entre 1 y 10 (ya validada).
-
-    Returns:
-        dict: {"legajo", "nombre", "genero", "notas", "promedio"}.
+        legajo (int): legajo de 5 cifras 
+        nombre (str): nombre y apellido 
+        genero (str): 'F', 'M' o 'X' 
+        notas (list): lista de 5 enteros entre 1 y 10 
     """
-    return {
-        "legajo": legajo,
-        "nombre": nombre,
-        "genero": genero,
-        "notas": notas,
-        "promedio": 0.0,
+    estudiante = {
+        'legajo': legajo,
+        'nombre': nombre,
+        'genero': genero,
+        'notas': notas,
+        'promedio': 0.0,
     }
+    
+    return estudiante
 
 # CARGAR DATOS
 
-def linea_a_estudiante(linea: str):
+def fila_estudiante(linea: str):
     """
-    Convierte UNA línea de texto del CSV en un diccionario de estudiante.
-
+    Convierte una fila de texto del CSV en un diccionario de estudiante.
 
     Args:
-        linea (str): una línea del archivo CSV.
-
+        linea (str): una fila del archivo CSV.
+    
     Returns:
-        dict | None: el diccionario del estudiante si la línea es válida;
-                     None si tiene mal la cantidad de campos o algún dato inválido.
+        dict: el estudiante si todos los datos son válidos, None si no.
     """
-    campos = linea.strip().split(",")
-    if len(campos) != CAMPOS_CSV:
-        return None
+    
+    estudiante = None
+    campos = linea.rstrip("\n").split(",")
 
-    legajo_txt = campos[0].strip()
-    nombre = campos[1].strip()
-    genero = campos[2].strip().upper()
+    if len(campos) == CAMPOS_CSV:
+        valido = True
+        if validacion_legajo(campos[0]) == False:
+            valido = False
+        if validacion_nombre(campos[1]) == False:
+            valido = False
+        if validacion_genero(campos[2]) == False:
+            valido = False
+        for i in range(3, 8):
+            if validacion_nota(campos[i]) == False:
+                valido = False
 
-    if not validacion_legajo(legajo_txt):
-        return None
-    if not validacion_nombre(nombre):
-        return None
-    if not validacion_genero(genero):
-        return None
-
-    notas = []
-    for texto in campos[3:3 + CANTIDAD_NOTAS]:
-        texto = texto.strip()
-        if not validacion_nota(texto):
-            return None
-        notas.append(int(texto))
-
-    return crear_estudiante(int(legajo_txt), nombre.title(), genero, notas)
+        if valido == True:
+            notas = []
+            for i in range(3, 8):
+                notas.append(int(campos[i]))
+            estudiante = crear_estudiante(int(campos[0]), campos[1], campos[2], notas)
+    
+    return estudiante
 
 def cargar_desde_csv(estudiantes: list, ruta: str) -> None:
     """
     Carga los estudiantes desde un archivo CSV y REEMPLAZA el contenido de la lista.
 
-    Se usa encoding "utf-8-sig" para leer bien tildes y ñ. 
-    Se ignoran líneas en blanco y se informa por pantalla si alguna línea
-
     Args:
         estudiantes (list): lista de diccionarios que se va a modificar.
         ruta (str): nombre o ruta del archivo CSV.
 
-    Returns:
-        None. Informa el resultado por pantalla.
     """
     nuevos = []
     try:
-        with open(ruta, "r", encoding="utf-8-sig") as archivo:
+        with open(ruta, "r") as archivo:
             for linea in archivo:
-                if linea.strip() == "":
-                    continue                      # se ignoran líneas en blanco
-                estudiante = linea_a_estudiante(linea)
-                if estudiante is None:
-                    print(f"  Línea ignorada (datos inválidos): {linea.strip()}")
-                elif buscar_estudiante(nuevos, estudiante["legajo"]) != -1:
-                    print(f"  Línea ignorada (legajo repetido): {linea.strip()}")
-                elif len(nuevos) >= MAX_ESTUDIANTES:
-                    print(f"  Línea ignorada (máximo de {MAX_ESTUDIANTES} alcanzado): {linea.strip()}")
-                else:
-                    nuevos.append(estudiante)
+                if linea.strip() != "":
+
+                    estudiante = fila_estudiante(linea)
+                
+                    if estudiante == None:
+                        continue
+                    elif legajo_repetido(nuevos, estudiante["legajo"]):
+                        continue
+                    elif len(nuevos) >= MAX_ESTUDIANTES:
+                        continue
+                    else:
+                        nuevos.append(estudiante)
+
+        if len(nuevos) == 0:
+            print("El archivo no tiene estudiantes válidos. No se modificó la lista.")
+        else:
+            estudiantes.clear()
+            estudiantes.extend(nuevos)
+            print(f"Se cargaron {len(estudiantes)} estudiantes desde '{ruta}'.")
     except FileNotFoundError:
         print(f"ERROR: no se encontró el archivo '{ruta}'.")
-        return
-    except OSError:
-        print(f"ERROR: no se pudo leer el archivo '{ruta}'.")
-        return
-
-    if len(nuevos) == 0:
-        print("El archivo no tiene estudiantes válidos. No se modificó la lista.")
-        return
-
-    estudiantes.clear()
-    estudiantes.extend(nuevos)
-    print(f"Se cargaron {len(estudiantes)} estudiantes desde '{ruta}'.")
-
 
 def cargar_manual(estudiantes: list) -> None:
     """
-    Pide por teclado los datos de cada estudiantes y los AGREGA a la lista.
-
-    Cada dato se pide con su función pedir_... que valida y repite hasta que
-    el valor sea correcto. Respeta el máximo de MAX_ESTUDIANTES (1000): solo
-    permite cargar hasta completar ese lugar.
+    Pide por teclado los datos de un estudiantes y los agrega a la lista.
 
     Args:
         estudiantes (list): lista de diccionarios a la que se agregan los nuevos.
 
-    Returns:
-        None. Informa por pantalla cuántos se cargaron.
     """
-    lugar = MAX_ESTUDIANTES - len(estudiantes)
-    if lugar == 0:
+    if len(estudiantes) >= MAX_ESTUDIANTES:
         print(f"Ya se alcanzó el máximo de {MAX_ESTUDIANTES} estudiantes.")
-        return
-
-    cantidad = pedir_entero_en_rango(
-        f"¿Cuántos estudiantes querés cargar? (1 a {lugar}): ", 1, lugar
-    )
-    for i in range(cantidad):
-        print(f"\n--- Estudiante {i + 1} de {cantidad} ---")
-        legajo = pedir_legajo_nuevo(estudiantes)
+    else:
+        legajo = pedir_legajo(estudiantes)
         nombre = pedir_nombre()
         genero = pedir_genero()
         notas = pedir_notas()
         estudiantes.append(crear_estudiante(legajo, nombre, genero, notas))
+        print(f"\nSe cargó el estudiante. Total en la lista: {len(estudiantes)}")
 
-    print(f"\nSe cargaron {cantidad} estudiantes. Total en la lista: {len(estudiantes)}")
-
-# MINUSCULAS Y MAYUSCULAS
+# CONVERTIR TEXTO
 
 def convertir_a_mayuscula(caracter: str) -> str:
     """
@@ -407,87 +350,53 @@ def convertir_a_mayuscula(caracter: str) -> str:
 
     Args:
         caracter (str): carácter a convertir.
-
-    Returns:
-        str: el carácter en mayúscula.
     """
-    return caracter.upper()
+    letra = ord(caracter)
+    if 97 <= letra and letra <= 122:
+        caracter = chr(letra - 32)
+    
+    return caracter
 
 
-def convertir_a_minuscula(caracter: str) -> str:
+def convertir_texto(texto: str) -> str:
     """
-    Convierte UN carácter a minúscula.
+    Convierte un texto a mayúsculas mediante map.
 
     Args:
-        caracter (str): carácter a convertir.
-
-    Returns:
-        str: el carácter en minúscula.
-    """
-    return caracter.lower()
-
-normalizar_texto = lambda texto: " ".join(texto.split())
-
-def convertir_texto(funcion, texto: str) -> str:
-    """
-    Función de orden superior: aplica 'funcion' a cada carácter del texto.
-
-    Args:
-        funcion: función que recibe un carácter y devuelve un carácter.
         texto (str): texto a convertir.
-
-    Returns:
-        str: el texto convertido.
     """
-    return "".join(map(funcion, texto))
+
+    resultado = ""
+    caracteres = map(convertir_a_mayuscula, texto)
+    for i in caracteres:
+        resultado += i
+    return resultado
 
 
-def crear_normalizador(funcion):
+def normalizar_estudiante(estudiantes: list) -> list:
     """
-    Función que DEVUELVE otra función (closure).
-
-    La función devuelta normaliza todos los datos str de un estudiante,
-    aplicando 'funcion' a cada carácter. Los datos que no son str
-    (legajo, notas, promedio) quedan igual. No modifica el original.
+    Crea una función que normaliza los datos str de un estudiante.
 
     Args:
         funcion: función por carácter (ej: convertir_a_mayuscula).
-
-    Returns:
-        function: función que recibe un estudiante y devuelve uno nuevo.
     """
-    def normalizar_estudiante(estudiante: dict) -> dict:
-        return {
-            clave: convertir_texto(funcion, normalizar_texto(valor))
-                   if isinstance(valor, str) else valor
-            for clave, valor in estudiante.items()
-        }
-    return normalizar_estudiante
-
-
-def normalizar_estudiantes(estudiantes: list) -> None:
-    """
-    Normaliza y convierte a mayúsculas los datos str de todos los
-    estudiantes, usando map. Modifica la lista en el lugar.
-
-    Args:
-        estudiantes (list): lista de diccionarios de estudiantes.
-
-    Returns:
-        None.
-    """
-    normalizador = crear_normalizador(convertir_a_mayuscula)
-    normalizados = list(map(normalizador, estudiantes))
-    estudiantes.clear()
-    estudiantes.extend(normalizados)
-
+    normalizar = list(map(
+        lambda estudiantes: {
+            "legajo": estudiantes["legajo"],
+            "nombre": convertir_texto(estudiantes["nombre"]),
+            "genero": convertir_texto(estudiantes["genero"]),
+            "notas": estudiantes["notas"],
+            "promedio": estudiantes["promedio"] 
+        }, estudiantes))
+    
+    return normalizar
 
 # CALCULO DE PROMEDIOS
 
-calcular_promedio = lambda notas: round(sum(notas) / len(notas), 2)
+calcular_promedio = lambda notas: (notas[0] + notas[1] + notas[2] + notas[3] + notas[4]) / len(notas)
 
 
-def calcular_promedios(estudiantes: list) -> None:
+def promedios_notas(estudiantes: list) -> list:
     """
     Calcula el promedio de cada estudiante con map y lo guarda en la
     clave "promedio". Modifica la lista en el lugar.
@@ -495,47 +404,22 @@ def calcular_promedios(estudiantes: list) -> None:
     Args:
         estudiantes (list): lista de diccionarios de estudiantes.
 
-    Returns:
-        None.
+    returns:
+        list: lista de diccionarios con los promedios calculados.
     """
-    con_promedio = list(map(
-        lambda e: {**e, "promedio": calcular_promedio(e["notas"])},
-        estudiantes
-    ))
-    estudiantes.clear()
-    estudiantes.extend(con_promedio)
-
-def crear_filtro_menor_a(limite: float):
-    """
-    Función que DEVUELVE otra función (closure).
-
-    Args:
-        limite (float): valor contra el que se compara el promedio.
-
-    Returns:
-        function: recibe un estudiante y devuelve True si su promedio
-                  es menor a 'limite'.
-    """
-    return lambda estudiante: estudiante["promedio"] < limite
-
-# FILTRO
-
-def filtrar_lista(funcion, lista: list) -> list:
-    """
-    Función de orden superior: devuelve los elementos de 'lista' para los
-    que 'funcion' da True. No modifica la lista original.
-
-    Args:
-        funcion: función que recibe un elemento y devuelve un bool.
-        lista (list): lista a filtrar.
-
-    Returns:
-        list: lista nueva con los elementos que cumplen.
-    """
-    return list(filter(funcion, lista))
+    promedios_actualizados = list(map(
+            lambda estudiantes: {
+                "legajo": estudiantes["legajo"],
+                "nombre": estudiantes["nombre"],
+                "genero": estudiantes["genero"],
+                "notas": estudiantes["notas"],
+                "promedio": calcular_promedio(estudiantes["notas"])
+            }, estudiantes))
+        
+    return promedios_actualizados
 
 
-def mostrar_menores_a_cuatro(estudiantes: list) -> None:
+def filtrar(estudiantes: list) -> None:
     """
     Filtra y muestra los estudiantes con promedio menor a 4.
 
@@ -543,40 +427,38 @@ def mostrar_menores_a_cuatro(estudiantes: list) -> None:
 
     Args:
         estudiantes (list): lista de diccionarios de estudiantes.
-
-    Returns:
-        None.
+    
+    returns:
+        list: lista de diccionarios con promedio menor a 4.
     """
-    if not promedios_calculados(estudiantes):
-        print("ERROR: primero calculá los promedios (opción 5).")
-        return
-
-    filtrados = filtrar_lista(crear_filtro_menor_a(LIMITE_PROMEDIO_BAJO), estudiantes)
-    if len(filtrados) == 0:
-        print(f"No hay estudiantes con promedio menor a {LIMITE_PROMEDIO_BAJO}.")
+    filtro = list(filter(lambda estudiante: estudiante["promedio"] < 4, estudiantes))
+    
+    if len(filtro) == 0:
+        print("No hay estudiantes con promedio menor a 4.")
     else:
-        mostrar_estudiantes(filtrados)
+        mostrar_estudiantes(filtro)
+
 
 def ordenar_por_promedio(estudiantes: list, orden: str) -> None:
     """
-    Ordena la lista de diccionarios por la clave "promedio".
+    Ordena por promedio con un algoritmo de ordenamiento por burbuja.
 
     Args:
         estudiantes (list): lista de diccionarios; se ordena en el lugar.
         orden (str): 'ASC' (menor a mayor) o 'DESC' (mayor a menor).
-
-    Returns:
-        None.
     """
-    n = len(estudiantes)
-    for i in range(n - 1):
-        for j in range(i + 1, n):
-            if orden == "ASC":
-                intercambiar = estudiantes[j]["promedio"] < estudiantes[i]["promedio"]
-            else:
-                intercambiar = estudiantes[j]["promedio"] > estudiantes[i]["promedio"]
-            if intercambiar:
-                estudiantes[i], estudiantes[j] = estudiantes[j], estudiantes[i]
+    cantidad = len(estudiantes)
+
+    for i in range(cantidad - 1):
+        for j in range(cantidad - i - 1):
+            intercambiar = False
+            if orden == "ASC" and estudiantes[j]["promedio"] > estudiantes[j + 1]["promedio"]:
+                intercambiar = True
+            elif orden == "DESC" and estudiantes[j]["promedio"] < estudiantes[j + 1]["promedio"]:
+                intercambiar = True
+
+            if intercambiar == True:
+                estudiantes[j], estudiantes[j + 1] = estudiantes[j + 1], estudiantes[j]
 
 
 def sumar_notas_por_materia(estudiantes: list) -> list:
@@ -586,14 +468,13 @@ def sumar_notas_por_materia(estudiantes: list) -> list:
     Args:
         estudiantes (list): lista de diccionarios de estudiantes.
 
-    Returns:
-        list: lista de 5 enteros. Índice 0 = suma de MAT_1, índice 1 = suma
-              de MAT_2, y así sucesivamente.
     """
     sumas = [0] * CANTIDAD_NOTAS
+
     for estudiante in estudiantes:
         for i in range(CANTIDAD_NOTAS):
             sumas[i] += estudiante["notas"][i]
+    
     return sumas
 
 
@@ -601,23 +482,15 @@ def contar_notas(estudiantes: list, indice_materia: int) -> list:
     """
     Cuenta cuántas veces aparece cada nota (1 a 10) en una materia.
 
-    Es un contador por índice: la nota n se cuenta en la posición n - 1.
-        Índice 0 -> cantidad de notas 1
-        Índice 1 -> cantidad de notas 2
-        ...
-        Índice 9 -> cantidad de notas 10
-
     Args:
         estudiantes (list): lista de diccionarios de estudiantes.
         indice_materia (int): 0 para MAT_1, 1 para MAT_2, ..., 4 para MAT_5.
 
-    Returns:
-        list: lista de 10 enteros con la cantidad de apariciones de cada nota.
     """
-    conteo = [0] * (NOTA_MAX - NOTA_MIN + 1)
-    for estudiante in estudiantes:
-        nota = estudiante["notas"][indice_materia]
-        conteo[nota - NOTA_MIN] += 1
+    conteo = [0] * 10
+    for i in estudiantes:
+        nota = i["notas"][indice_materia]
+        conteo[nota - 1] += 1
     return conteo
 
 # BUSQUEDA
@@ -629,9 +502,9 @@ def buscar_estudiante(estudiantes: list, legajo: int) -> int:
     Args:
         estudiantes (list): lista de diccionarios de estudiantes.
         legajo (int): legajo a buscar.
-
+    
     Returns:
-        int: la posición (índice) del estudiante en la lista, o -1 si no existe.
+        Retorna la posición encontrada o -1 si no existe
     """
     for i in range(len(estudiantes)):
         if estudiantes[i]["legajo"] == legajo:
@@ -639,28 +512,12 @@ def buscar_estudiante(estudiantes: list, legajo: int) -> int:
     return -1
 
 
-def hay_datos(estudiantes: list) -> bool:
-    """
-    Indica si ya hay al menos un estudiante cargado (base de la Nota 1).
-
-    Args:
-        estudiantes (list): lista de diccionarios de estudiantes.
-
-    Returns:
-        bool: True si la lista no está vacía.
-    """
-    return len(estudiantes) > 0
-
-
 def promedios_calculados(estudiantes: list) -> bool:
     """
-    Indica si TODOS los estudiantes tienen su promedio calculado.
+    Indica si todos los estudiantes tienen su promedio calculado.
 
     Args:
         estudiantes (list): lista de diccionarios de estudiantes.
-
-    Returns:
-        bool: True si ningún estudiante tiene promedio 0.
     """
     for estudiante in estudiantes:
         if estudiante["promedio"] == 0:
@@ -674,8 +531,6 @@ def mostrar_encabezado() -> None:
     Muestra el encabezado de la tabla de estudiantes:
     LEGAJO | NOMBRE | GENERO | N1 | N2 | N3 | N4 | N5 | PROM
 
-    Returns:
-        None.
     """
     print(f"{'LEGAJO':<8}| {'NOMBRE':<22}| {'GENERO':<7}| N1 | N2 | N3 | N4 | N5 | PROM")
     print("-" * 78)
@@ -687,9 +542,6 @@ def mostrar_estudiante(estudiante: dict) -> None:
 
     Args:
         estudiante (dict): diccionario con legajo, nombre, genero, notas y promedio.
-
-    Returns:
-        None.
     """
     print(
         f"{estudiante['legajo']:<8}| {estudiante['nombre']:<22}| {estudiante['genero']:<7}|",
@@ -704,13 +556,8 @@ def mostrar_estudiantes(estudiantes: list) -> None:
     """
     Muestra el encabezado y TODOS los estudiantes.
 
-    Recorre la lista con un for y, por cada elemento, llama a mostrar_estudiante().
-
     Args:
         estudiantes (list): lista de diccionarios de estudiantes.
-
-    Returns:
-        None.
     """
     mostrar_encabezado()
     for estudiante in estudiantes:
@@ -719,18 +566,13 @@ def mostrar_estudiantes(estudiantes: list) -> None:
 
 def mostrar_materia(indice: int, promedio: float) -> None:
     """
-    Muestra UNA materia con su promedio general.
-
-    El nombre de la materia es "MAT_" + (índice + 1): índice 0 -> MAT_1.
+    Muestra una materia con su promedio general.
 
     Args:
         indice (int): índice de la materia (0 a 4).
         promedio (float): promedio general de esa materia.
-
-    Returns:
-        None.
     """
-    print(f"MAT_{indice + 1}: {promedio:.2f}")
+    print(f"MATERIA_{indice + 1}: {promedio:.2f}")
 
 
 def mostrar_materias_mayor_promedio(estudiantes: list) -> None:
@@ -739,15 +581,12 @@ def mostrar_materias_mayor_promedio(estudiantes: list) -> None:
 
     Args:
         estudiantes (list): lista de diccionarios de estudiantes (no vacía).
-
-    Returns:
-        None.
     """
     sumas = sumar_notas_por_materia(estudiantes)
     mayor = sumas[0]
-    for suma in sumas:
-        if suma > mayor:
-            mayor = suma
+    for i in sumas:
+        if i > mayor:
+            mayor = i
 
     print("Materia/s con mayor promedio general:")
     for i in range(len(sumas)):
@@ -762,13 +601,11 @@ def mostrar_conteo_notas(conteo: list, indice_materia: int) -> None:
     Args:
         conteo (list): lista de 10 enteros devuelta por contar_notas().
         indice_materia (int): índice de la materia (0 a 4), para el título.
-
-    Returns:
-        None.
     """
-    print(f"\nRepetición de notas en MAT_{indice_materia + 1}:")
+    print(f"\nRepetición de notas en MATERIA_{indice_materia + 1}:")
     for i in range(len(conteo)):
-        print(f"  Nota {i + NOTA_MIN:>2}: {conteo[i]} vez/veces")
+        if conteo[i] > 0:
+            print(f"  Nota {i + 1:>2}: {conteo[i]}")
 
 # GUARDADO EN JSON
 
@@ -781,13 +618,10 @@ def guardar_json(estudiantes: list, ruta: str) -> bool:
         estudiantes (list): lista de diccionarios a guardar.
         ruta (str): nombre o ruta del archivo JSON de destino.
 
-    Returns:
-        bool: True si se guardó correctamente; False si hubo un error al
-              escribir (por ejemplo, ruta inexistente o sin permisos).
     """
     try:
-        with open(ruta, "w", encoding="utf-8") as archivo:
-            json.dump(estudiantes, archivo, indent=4, ensure_ascii=False)
+        with open(ruta, "w") as archivo:
+            json.dump(estudiantes, archivo, indent=4)
     except OSError:
         return False
     return True
